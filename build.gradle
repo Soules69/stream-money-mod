@@ -11,3 +11,17 @@ dependencies {
 }
 
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'streammoney-test'
+        eula = true
+        enableGameTests = false
+        enableClientGameTests = true
+    }
+}
+
+loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
+    vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+}

@@ -1,5 +1,8 @@
 name: build
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -13,7 +16,10 @@ jobs:
         with: { gradle-version: 9.2.1 }
       - run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4
-        with: { name: mod, path: build/libs/stream-money-mod-1.0.0.jar }
+        with: { name: mod, path: 'build/libs/stream-money-mod-*.jar' }
       - name: Publish download
+        if: github.ref == 'refs/heads/main'
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "build-${{ github.run_number }}" build/libs/stream-money-mod-1.0.0.jar --title "Stream Money build ${{ github.run_number }}" --notes "Put this jar and Fabric API in your mods folder."
+        run: |
+          JAR=$(ls build/libs/stream-money-mod-*.jar | grep -v sources)
+          gh release create "build-${{ github.run_number }}" "$JAR" --title "Stream Money build ${{ github.run_number }}" --notes "Put this jar and Fabric API in your mods folder."
