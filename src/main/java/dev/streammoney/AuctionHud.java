@@ -61,7 +61,7 @@ final class AuctionHud {
         Draw.glow(g, 0, 0, W, H, 12, accent, 1.2f + (sinceBid < 1 ? (1 - sinceBid) * 2 : 0));
         Draw.panel(g, 0, 0, W, H, 12, Draw.BG, Draw.alpha(accent, 0.9f));
 
-        if (sinceBid < 1.8f) Fx.coins(g, (int) run.bidAt, 22, sinceBid, rx + 30, 46);
+        if (sinceBid < 1.8f) Fx.coins(g, (int) run.bidAt, 22, sinceBid, 122, 46);
         // header
         Draw.round(g, 4, 4, W - 8, 16, 8, Draw.PANEL_LIGHT);
         float blink = 0.55f + 0.45f * (float) Math.sin(t * 5);
