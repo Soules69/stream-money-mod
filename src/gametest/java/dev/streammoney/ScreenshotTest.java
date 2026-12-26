@@ -99,7 +99,10 @@ public class ScreenshotTest implements FabricClientGameTest {
             context.runOnClient(mc -> check(StreamMoney.run == null, "auction did not end"));
             advance(context, 9000);
 
-            context.setScreen(() -> new ConfirmPayScreen("pay Steve 75m"));
+            // a big /pay typed by the player is held back and asks first
+            context.runOnClient(mc -> mc.getConnection().sendCommand("pay Steve 75m"));
+            context.waitTicks(3);
+            check(context.computeOnClient(mc -> mc.screen instanceof ConfirmPayScreen), "big /pay was not held back");
             advance(context, 1200);
             shot(context, "16-confirm-pay");
             context.setScreen(() -> null);

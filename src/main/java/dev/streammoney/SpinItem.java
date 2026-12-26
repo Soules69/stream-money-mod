@@ -29,7 +29,7 @@ final class SpinItem {
         s.shadowPieces.clear();
         s.outlineColor = 0;
         s.ageInTicks = Clock.seconds() * 30;
-        s.bobOffset = 0;
+        s.bobOffset = -s.ageInTicks / 10; // cancels the up-and-down bob so it stays centred
         boolean block = s.item.usesBlockLight();
         float scale = size * (block ? 2.6f : 1.5f);
         Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).rotateX(-0.45f);

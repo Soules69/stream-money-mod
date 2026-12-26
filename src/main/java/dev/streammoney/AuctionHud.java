@@ -75,11 +75,11 @@ final class AuctionHud {
         // left: ring and timer (the block itself is drawn after the pose is popped)
         float fraction = leftMs / (run.endsAt - run.startedAt);
         int ringColor = fraction > 0.5f ? Draw.GREEN : fraction > 0.2f ? Draw.GOLD : Draw.RED;
-        Draw.round(g, 17, 28, 56, 56, 28, 0xFF141730);
-        Fx.ring(g, 45, 56, 34, fraction, ringColor);
+        Draw.round(g, 19, 29, 52, 52, 26, 0xFF141730);
+        Fx.ring(g, 45, 55, 32, fraction, ringColor);
         String time = secondsLeft / 60 + ":" + String.format("%02d", secondsLeft % 60);
         float pulse = last ? 1 + 0.25f * Draw.clamp((leftMs / 1000f) % 1f) : 1;
-        Draw.center(g, time, 45, 95 - 7 * pulse, 1.8f * pulse, last ? Draw.RED : Draw.WHITE, true);
+        Draw.center(g, time, 45, 97 - 7 * pulse, 1.8f * pulse, last ? Draw.RED : Draw.WHITE, true);
 
         // right: top bid and the chasers
         int rx = 92, rw = W - rx - 8;
@@ -128,7 +128,7 @@ final class AuctionHud {
         }
         Draw.pop(g);
 
-        SpinItem.draw(g, run.item, x + 45 * s, y + 56 * s, 30 * s);
+        SpinItem.draw(g, run.item, x + 45 * s, y + 55 * s, 29 * s);
     }
 
     private static void celebration(GuiGraphics g, Result r) {
