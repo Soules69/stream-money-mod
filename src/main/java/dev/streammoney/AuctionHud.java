@@ -61,6 +61,7 @@ final class AuctionHud {
         Draw.glow(g, 0, 0, W, H, 12, accent, 1.2f + (sinceBid < 1 ? (1 - sinceBid) * 2 : 0));
         Draw.panel(g, 0, 0, W, H, 12, Draw.BG, Draw.alpha(accent, 0.9f));
 
+        if (sinceBid < 1.8f) Fx.coins(g, (int) run.bidAt, 22, sinceBid, rx + 30, 46);
         // header
         Draw.round(g, 4, 4, W - 8, 16, 8, Draw.PANEL_LIGHT);
         float blink = 0.55f + 0.45f * (float) Math.sin(t * 5);
@@ -124,7 +125,6 @@ final class AuctionHud {
             Draw.round(g, -58, -8, 116, 16, 8, Draw.GOLD);
             Draw.center(g, "NEW TOP BID!", 0, -4, 1f, 0xFF3A2500, true);
             Draw.pop(g);
-            Fx.coins(g, (int) run.bidAt, 22, sinceBid, rx + 30, 46);
         }
         Draw.pop(g);
 
@@ -145,8 +145,8 @@ final class AuctionHud {
             else { Sounds.fanfare(); Sounds.boom(); }
         }
         int W = g.guiWidth(), H = g.guiHeight();
-        float cx = W / 2f, cy = H * 0.42f;
-        float in = Draw.easeBack(age / 0.6f) * Draw.easeOut(out);
+        float cx = W / 2f, cy = H * 0.52f;
+        float in = Draw.easeBack(age / 0.6f) * Draw.easeOut(out) * Math.min(1f, H / 240f);
         if (in <= 0.01f) return;
 
         if (r.winner() == null) {
@@ -168,6 +168,7 @@ final class AuctionHud {
         Fx.firework(g, 14, age - 3.5f, W * 0.76f, H * 0.68f, Draw.GREEN);
 
         Draw.push(g, cx, cy, in);
+        Fx.coins(g, (int) r.at() + 1, 40, age - 0.45f, 0, -20);
         // "SOLD!" stamps in from large to normal
         float stamp = 3.2f + 5f * (1 - Draw.easeOut(age / 0.45f));
         Draw.center(g, "SOLD!", 0, -100, stamp, Draw.GOLD, true);
@@ -177,7 +178,6 @@ final class AuctionHud {
         Draw.str(g, "wins the auction for " + Money.format(r.amount()), -72, 31, Draw.MUTED);
         Draw.center(g, r.itemName(), 0, 53, 1.2f, Draw.GOLD, true);
         if (r.preview()) Draw.center(g, "PREVIEW - NOT REAL", 0, 76, 1f, Draw.CYAN, true);
-        Fx.coins(g, (int) r.at() + 1, 40, age - 0.45f, 0, -20);
         Draw.pop(g);
 
         SpinItem.draw(g, r.item(), cx, cy - 34 * in, 36 * in);

@@ -3,7 +3,6 @@ package dev.streammoney;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
@@ -13,7 +12,7 @@ public class ScreenshotTest implements FabricClientGameTest {
 
     private static void shot(ClientGameTestContext context, String name) {
         context.waitTicks(3);
-        context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1920, 1080));
+        context.takeScreenshot(name);
     }
 
     /** Moves the fake clock forward in small steps so animations and sounds behave like in real play. */
@@ -31,6 +30,7 @@ public class ScreenshotTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         Clock.source = () -> time;
+        context.getInput().resizeWindow(1920, 1080);
         context.runOnClient(mc -> mc.options.guiScale().set(3));
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getClientWorld().waitForChunksRender();

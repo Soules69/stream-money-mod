@@ -64,7 +64,7 @@ final class Alerts {
         int accent = tier == 0 ? Draw.CYAN : tier == 1 ? Draw.GOLD : Draw.PURPLE;
 
         boolean bottom = StreamMoney.config.alertsAtBottom || auctionShowing && StreamMoney.config.cardSide == 1;
-        float rest = bottom ? g.guiHeight() - h - 58 : 14;
+        float rest = bottom ? g.guiHeight() - h - 44 : 14;
         float from = bottom ? g.guiHeight() + 10 : -h - 12;
         float shown = age < 1 ? Draw.easeBack(age / 0.55f) : 1;
         shown *= Draw.easeOut(out);
@@ -72,6 +72,8 @@ final class Alerts {
         float y = from + (rest - from) * shown;
 
         Draw.push(g, x, y, 1);
+        Fx.coins(g, (int) startedAt, tier == 0 ? 12 : 34, age - 0.15f, w - 30, h / 2f);
+        if (tier > 0) Fx.coins(g, (int) startedAt + 7, 24, age - 0.9f, 20, h / 2f);
         Draw.glow(g, 0, 0, w, h, 10, accent, tier == 0 ? 0.8f : 1.4f + (float) Math.sin(age * 6) * 0.4f);
         Draw.panel(g, 0, 0, w, h, 10, Draw.BG, Draw.alpha(accent, 0.9f));
         Draw.round(g, 6, 6, 30, 30, 6, Draw.alpha(accent, 0.35f));
@@ -91,8 +93,6 @@ final class Alerts {
         }
         float left = Draw.clamp(1 - age / Math.max(1, StreamMoney.config.alertSeconds));
         Draw.round(g, 10, h - 4, (int) ((w - 20) * left), 2, 1, accent);
-        Fx.coins(g, (int) startedAt, tier == 0 ? 12 : 34, age - 0.15f, w - 30, h / 2f);
-        if (tier > 0) Fx.coins(g, (int) startedAt + 7, 24, age - 0.9f, 20, h / 2f);
         Draw.pop(g);
     }
 
@@ -119,6 +119,8 @@ final class Alerts {
         String name = current.player();
         String amount = Money.format((long) (current.amount() * (double) Draw.easeOut(age / 1.6f)));
         Draw.push(g, cx, cy, in);
+        Fx.coins(g, (int) startedAt + 3, 45, age - 0.3f, 0, 30);
+        Fx.coins(g, (int) startedAt + 4, 45, age - 1.6f, 0, 30);
         // wavy rainbow title
         String title = "MEGA PAYMENT!";
         float tx = -Draw.width(title, 2f, true) / 2f;
@@ -134,8 +136,6 @@ final class Alerts {
         Draw.center(g, name + " paid you", 0, 7, 1.4f, Draw.WHITE, true);
         float pulse = 1 + 0.05f * (float) Math.sin(age * 9);
         Draw.center(g, amount, 0, 24, 4f * pulse, Draw.GOLD, true);
-        Fx.coins(g, (int) startedAt + 3, 45, age - 0.3f, 0, 30);
-        Fx.coins(g, (int) startedAt + 4, 45, age - 1.6f, 0, 30);
         Draw.pop(g);
     }
 }

@@ -88,7 +88,8 @@ final class Draw {
     static void str(GuiGraphics g, String s, float x, float y, float scale, int color, boolean bold) {
         if ((color >>> 24) < 8) return;
         push(g, x, y, scale);
-        g.drawString(font(), text(s, bold), 0, 0, color);
+        boolean dark = ((color >> 16 & 0xFF) + (color >> 8 & 0xFF) + (color & 0xFF)) < 240;
+        g.drawString(font(), text(s, bold), 0, 0, color, !dark);
         pop(g);
     }
 
