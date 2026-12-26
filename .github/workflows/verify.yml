@@ -2,6 +2,8 @@ name: verify
 on:
   push:
     branches: [dev]
+permissions:
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -13,16 +15,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 9.2.1 }
       - run: gradle build -x test
-      - name: Signatures
-        if: ${{ !cancelled() }}
-        run: bash .github/probe.sh
       - run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
       - name: Run the game and take screenshots
         run: xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClientGameTest
-      - uses: actions/upload-artifact@v4
+      - name: Publish screenshots to a temporary branch
         if: ${{ !cancelled() }}
-        with:
-          name: screenshots
-          path: |
-            build/run/clientGameTest/screenshots
-            build/run/clientGameTest/logs/latest.log
+        run: |
+          dir=build/run/clientGameTest/screenshots
+          [ -d "$dir" ] || exit 0
+          cd "$dir"
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm screenshots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/screenshots

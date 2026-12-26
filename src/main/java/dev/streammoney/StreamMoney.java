@@ -1,8 +1,6 @@
 package dev.streammoney;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -14,21 +12,18 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import org.lwjgl.glfw.GLFW;
 
 public class StreamMoney implements ClientModInitializer {
     static Config config;
-    /** The running or just finished auction, or null. */
-    static Auction auction;
-    static Item auctionItem;
-    static long auctionWorth, auctionMin, auctionEndsAt;
-
-    record Alert(String player, String text, long amount) {}
-    static final Deque<Alert> alerts = new ArrayDeque<>();
+    static final Stats stats = new Stats();
+    /** The running auction, or null. */
+    static AuctionRun run;
+    static KeyMapping menuKey;
+    /** The last chat message that looked like it was about money, to help when alerts don't match. */
+    static String lastMoneyMessage = "";
 
     private static String heldCommand;
     private static boolean sendingConfirmed;
@@ -36,10 +31,9 @@ public class StreamMoney implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         config = Config.load();
-        KeyMapping settingsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.streammoney.settings", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, KeyMapping.Category.MISC));
-        KeyMapping auctionKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.streammoney.auction", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, KeyMapping.Category.MISC));
+        KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("streammoney", "main"));
+        menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.streammoney.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay) onMessage(message.getString());
@@ -56,9 +50,8 @@ public class StreamMoney implements ClientModInitializer {
                 client.setScreen(new ConfirmPayScreen(heldCommand));
                 heldCommand = null;
             }
-            while (settingsKey.consumeClick()) client.setScreen(new SettingsScreen());
-            while (auctionKey.consumeClick()) client.setScreen(new AuctionScreen());
-            if (auction != null && System.currentTimeMillis() >= auctionEndsAt) finishAuction();
+            while (menuKey.consumeClick()) client.setScreen(new MenuScreen());
+            tickAuction();
         });
 
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("streammoney", "overlay"),
@@ -76,35 +69,58 @@ public class StreamMoney implements ClientModInitializer {
         }
     }
 
-    private static void onMessage(String text) {
+    static void onMessage(String raw) {
+        String text = raw.trim();
+        String lower = text.toLowerCase();
+        if (lower.contains("paid") || lower.contains("$")) lastMoneyMessage = text;
         Matcher m;
         try {
-            m = Pattern.compile(config.payPattern).matcher(text.trim());
+            m = Pattern.compile(config.payPattern).matcher(text);
         } catch (PatternSyntaxException e) {
             return;
         }
         if (!m.find() || m.groupCount() < 2) return;
         long amount = Money.parse(m.group(2)).orElse(0);
-        if (amount <= 0) return;
-        String player = m.group(1);
-        if (auction != null) auction.pay(player, amount);
-        if (amount >= config.minAlert) alert(player, player + " paid you $" + m.group(2) + "!", amount);
+        if (amount > 0) received(m.group(1), amount);
     }
 
-    static void alert(String player, String text, long amount) {
-        alerts.add(new Alert(player, text, amount));
+    static void received(String player, long amount) {
+        stats.add(player, amount);
+        if (run != null && !run.preview) run.bid(player, amount);
+        if (amount >= config.minAlert) Alerts.add(player, amount);
     }
 
-    static void playSound() {
-        Minecraft.getInstance().getSoundManager()
-                .play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1f, config.volume));
+    static void startAuction(Item item, long worth, long minBid, long durationMs, boolean preview) {
+        AuctionHud.result = null;
+        Alerts.clear();
+        run = new AuctionRun(item, worth, minBid, durationMs, preview);
+        Sounds.levelUp();
     }
 
-    private static void finishAuction() {
-        String winner = auction.end();
-        auction = null;
-        String item = auctionItem.getName(auctionItem.getDefaultInstance()).getString();
-        if (winner == null) alert("", "Auction over: fewer than 2 bidders, no winner", 0);
-        else alert(winner, winner + " wins the " + item + "!", 1_000_000_000L);
+    static void cancelAuction() { run = null; }
+
+    static void finishAuction() {
+        if (run == null) return;
+        AuctionRun done = run;
+        run = null;
+        String winner = done.auction.end();
+        AuctionHud.show(new AuctionHud.Result(done.item, done.itemName, winner,
+                done.auction.topAmount(), done.preview, Clock.now()));
+    }
+
+    private static void tickAuction() {
+        if (run == null) return;
+        if (run.preview) {
+            // made-up bids so the animations can be tried without two real bidders
+            long age = Clock.now() - run.startedAt;
+            long length = run.endsAt - run.startedAt;
+            String[] names = {"DemoAlex", "DemoSam", "DemoKim", "DemoAlex", "DemoSam"};
+            long[] units = {2, 3, 5, 6, 8};
+            if (run.demoStep < names.length && age > length * (run.demoStep + 1) / 7) {
+                run.bid(names[run.demoStep], run.minBid * units[run.demoStep] / 2);
+                run.demoStep++;
+            }
+        }
+        if (Clock.now() >= run.endsAt) finishAuction();
     }
 }
