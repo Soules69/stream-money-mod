@@ -140,7 +140,7 @@ final class MenuScreen extends Screen {
         g.pose().popMatrix();
         Draw.pop(g);
 
-        if (spin != null) SpinItem.draw(g, spin, originX + 364 * scale, originY + 66 * scale, 28 * scale);
+        if (spin != null) SpinItem.draw(g, spin, originX + 364 * scale, originY + 70 * scale, 28 * scale);
         // test popups appear on top of the menu
         g.nextStratum();
         Alerts.render(g, false);

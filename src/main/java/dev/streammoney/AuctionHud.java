@@ -128,7 +128,7 @@ final class AuctionHud {
         }
         Draw.pop(g);
 
-        SpinItem.draw(g, run.item, x + 45 * s, y + 55 * s, 29 * s);
+        SpinItem.draw(g, run.item, x + 45 * s, y + 60 * s, 29 * s);
     }
 
     private static void celebration(GuiGraphics g, Result r) {
